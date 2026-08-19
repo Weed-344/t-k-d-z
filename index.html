@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>霓虹坦克大战</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <!-- 手机横屏提示（竖屏时显示） -->
+    <div id="rotate-tip" class="overlay">
+      <div class="rotate-icon">↻</div>
+      <div class="ptitle">请横屏游玩</div>
+      <div class="hint">旋转设备至横屏以获得最佳体验</div>
+    </div>
+
+    <!-- 手机虚拟双摇杆（仅触屏显示） -->
+    <div id="joystick-left" class="joystick">
+      <div class="joystick-base"></div>
+      <div class="joystick-stick"></div>
+    </div>
+    <div id="joystick-right" class="joystick">
+      <div class="joystick-base"></div>
+      <div class="joystick-stick"></div>
+    </div>
+    <!-- 手机操作按钮 -->
+    <div id="touch-buttons">
+      <div id="btn-touch-bomb" class="touch-btn">✸</div>
+      <div id="btn-touch-pause" class="touch-btn">❚❚</div>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="menu" class="overlay">
+      <div class="title">霓虹坦克大战</div>
+      <div class="subtitle">NEON TANK BATTLE</div>
+      <div class="hint">
+        <b>WASD / 方向键</b> 移动 · <b>鼠标</b> 瞄准（自动开火）<br>
+        <span class="k">Q</span> 炸弹 · <span class="k">P</span>/<span class="k">Esc</span> 暂停 · <span class="k">1</span>/<span class="k">2</span>/<span class="k">3</span> 选升级 · <span class="k">M</span> 静音<br>
+        敌人随时间从 1 个递增到 5 个，每 60 秒出现 Boss<br>
+        击杀掉经验、升级抽卡变强，拾取道具续命
+      </div>
+      <button id="btn-start" class="btn">开始游戏</button>
+    </div>
+
+    <!-- 升级 -->
+    <div id="levelup" class="overlay hidden">
+      <div class="ptitle">升级！</div>
+      <div class="hint">选择一项强化（按 1 / 2 / 3 或点击卡片）</div>
+      <div id="levelup-cards"></div>
+    </div>
+
+    <!-- 暂停 -->
+    <div id="pause" class="overlay hidden">
+      <div class="ptitle">已暂停</div>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn">继续</button>
+        <button id="btn-restart" class="btn">重新开始</button>
+        <button id="btn-menu" class="btn danger">主菜单</button>
+      </div>
+    </div>
+
+    <!-- 结束 -->
+    <div id="gameover" class="overlay hidden">
+      <div class="gtitle">游戏结束</div>
+      <div class="score-line">本局得分 <span class="big" id="go-score">0</span></div>
+      <div class="best">最高分 <span id="go-best">0</span></div>
+      <div class="btn-row">
+        <button id="btn-retry" class="btn">再来一局</button>
+        <button id="btn-gomenu" class="btn danger">主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/utils.js"></script>
+  <script src="src/entities.js"></script>
+  <script src="src/systems.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
