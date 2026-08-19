@@ -1,0 +1,245 @@
+/* 霓虹坦克大战 —— DOM 覆盖层样式 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #05060f;
+  --player: #00f0ff;
+  --enemy: #ff2d55;
+  --boss: #ff00aa;
+  --exp: #30ff8a;
+  --pickup: #ffd60a;
+  --hud: #e8f4ff;
+}
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #000;
+  font-family: 'Rajdhani', sans-serif;
+  color: var(--hud);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+#game-wrap {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #0a0f1e 0%, #000 100%);
+}
+#game {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 0 60px rgba(0, 240, 255, 0.25);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  cursor: crosshair;
+}
+
+/* ───── 手机横屏提示 ───── */
+#rotate-tip { display: none; }
+.rotate-icon {
+  font-size: 80px;
+  color: var(--player);
+  animation: rotate 1.5s ease-in-out infinite;
+  text-shadow: 0 0 30px var(--player);
+}
+@keyframes rotate {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+}
+/* 竖屏时显示横屏提示（含手机竖屏 + 窄屏） */
+@media (max-width: 768px) and (orientation: portrait) {
+  #rotate-tip { display: flex; }
+  #menu, #levelup, #pause, #gameover { display: none !important; }
+}
+
+/* ───── 手机虚拟摇杆（仅触屏显示） ───── */
+.joystick {
+  position: absolute;
+  width: 130px; height: 130px;
+  display: none;
+  z-index: 5;
+  pointer-events: none; /* 由 JS 控制触摸区域，本身不挡事件 */
+}
+#joystick-left { left: 6%; bottom: 14%; }
+#joystick-right { right: 6%; bottom: 14%; }
+.joystick-base {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 240, 255, 0.35);
+  background: rgba(0, 240, 255, 0.06);
+}
+.joystick-stick {
+  position: absolute;
+  width: 56px; height: 56px;
+  left: 50%; top: 50%;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(0, 240, 255, 0.5);
+  border: 2px solid var(--player);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.6);
+  transition: none;
+}
+/* 右摇杆用粉色区分（射击） */
+#joystick-right .joystick-base { border-color: rgba(255, 0, 170, 0.35); background: rgba(255, 0, 170, 0.06); }
+#joystick-right .joystick-stick { background: rgba(255, 0, 170, 0.5); border-color: var(--boss); box-shadow: 0 0 16px rgba(255, 0, 170, 0.6); }
+/* 仅触屏设备显示摇杆 */
+@media (hover: none) and (pointer: coarse) {
+  .joystick { display: block; }
+  #touch-buttons { display: flex; }
+  #game { cursor: default; }
+}
+
+/* ───── 手机操作按钮 ───── */
+#touch-buttons {
+  position: absolute;
+  right: 6%; top: 14%;
+  display: none;
+  gap: 14px;
+  z-index: 5;
+}
+.touch-btn {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  background: rgba(255, 0, 170, 0.25);
+  border: 2px solid var(--boss);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 0, 170, 0.5);
+}
+#btn-touch-pause { background: rgba(0, 240, 255, 0.25); border-color: var(--player); box-shadow: 0 0 14px rgba(0, 240, 255, 0.5); }
+
+/* 覆盖层 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(5, 6, 15, 0.82);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+  text-align: center;
+}
+.overlay.hidden { display: none; }
+
+.title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 72px;
+  letter-spacing: 4px;
+  background: linear-gradient(90deg, #00f0ff, #7df9ff, #ff00aa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 40px rgba(0, 240, 255, 0.4);
+}
+.subtitle {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  letter-spacing: 6px;
+  color: var(--player);
+  text-shadow: 0 0 20px var(--player);
+}
+.gtitle {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 56px;
+  color: var(--enemy);
+  text-shadow: 0 0 30px var(--enemy);
+}
+.ptitle {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 56px;
+  color: var(--player);
+  text-shadow: 0 0 30px var(--player);
+}
+
+.hint {
+  font-size: 18px;
+  color: #9fb3c8;
+  line-height: 1.9;
+  max-width: 560px;
+}
+.hint b { color: var(--player); }
+.hint .k {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 8px;
+  margin: 0 2px;
+  border: 1px solid var(--player);
+  border-radius: 4px;
+  color: var(--player);
+  font-weight: 700;
+}
+
+.btn {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 2px;
+  padding: 14px 48px;
+  background: transparent;
+  color: var(--player);
+  border: 2px solid var(--player);
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(0, 240, 255, 0.1);
+}
+.btn:hover {
+  background: var(--player);
+  color: #05060f;
+  box-shadow: 0 0 40px var(--player);
+}
+.btn.danger { color: var(--enemy); border-color: var(--enemy); box-shadow: 0 0 20px rgba(255,45,85,0.3); }
+.btn.danger:hover { background: var(--enemy); color: #05060f; box-shadow: 0 0 40px var(--enemy); }
+
+.btn-row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+
+.score-line { font-size: 24px; color: var(--hud); }
+.score-line .big { font-family: 'Orbitron', sans-serif; font-size: 40px; color: var(--pickup); }
+.best { font-size: 18px; color: #9fb3c8; margin-top: -8px; }
+
+/* 升级卡片 */
+#levelup-cards {
+  display: flex;
+  gap: 22px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.card {
+  --rc: #7df9ff;
+  width: 210px;
+  padding: 26px 18px;
+  background: rgba(5, 6, 15, 0.9);
+  border: 2px solid var(--rc);
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.18s;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(0, 0, 0, 0.4);
+}
+.card:hover {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow: 0 0 40px var(--rc), inset 0 0 30px rgba(255, 255, 255, 0.05);
+}
+.card-idx {
+  position: absolute; top: 10px; left: 12px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px; color: var(--rc);
+  border: 1px solid var(--rc); border-radius: 4px;
+  padding: 0 6px;
+}
+.card-name {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--hud);
+  margin: 14px 0 6px;
+}
+.card-rarity { font-size: 14px; font-weight: 700; letter-spacing: 2px; }
+.card-desc { font-size: 16px; color: #b8c9da; margin-top: 12px; line-height: 1.5; }
